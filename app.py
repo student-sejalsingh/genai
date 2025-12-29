@@ -9,7 +9,6 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'student-ai-app-secret-key-2025')
 
 # SECURITY: Use environment variables for API keys
-# GEMINI_API_KEY = "AIzaSyAzeOv1vMOeDM2jpqbeFez7TyTTb8m7Zfk"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "YOUR_API_KEY_HERE")
 client = genai.Client(api_key=GEMINI_API_KEY)
 

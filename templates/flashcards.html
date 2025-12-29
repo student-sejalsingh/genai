@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Flashcards - Student AI Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .flashcard-container {
+        display: none;
+    }
+    
+    .flashcard-container.show {
+        display: block;
+    }
+    
+    .card-counter {
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+    
+    .hint-text {
+        background: rgba(255, 193, 7, 0.1);
+        border-left: 4px solid #ffc107;
+        padding: 10px 15px;
+        border-radius: 0 10px 10px 0;
+        margin-top: 15px;
+    }
+    
+    .difficulty-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 10;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- Generator Section -->
+        <div class="card p-4 mb-4" id="generatorSection">
+            <h2 class="fw-bold mb-4">
+                <i class="bi bi-stack text-primary me-2"></i>AI Flashcard Generator
+            </h2>
+            <p class="text-muted mb-4">Generate smart flashcards from any study material. Perfect for active recall and spaced repetition.</p>
+            
+            <form id="flashcardForm">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="cardCount" class="form-label fw-semibold">Number of Cards</label>
+                        <select class="form-select" id="cardCount">
+                            <option value="5">5 Flashcards</option>
+                            <option value="10" selected>10 Flashcards</option>
+                            <option value="15">15 Flashcards</option>
+                            <option value="20">20 Flashcards</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="difficulty" class="form-label fw-semibold">Difficulty Level</label>
+                        <select class="form-select" id="difficulty">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                            <option value="mixed">Mixed</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="contentText" class="form-label fw-semibold">Study Material</label>
+                    <textarea class="form-control" id="contentText" rows="8" placeholder="Paste your study material here...
+
+Example:
+The mitochondria is the powerhouse of the cell. It produces ATP through cellular respiration. The process involves glycolysis, Krebs cycle, and electron transport chain..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="generateBtn">
+                    <span class="loading-spinner spinner-border spinner-border-sm me-2" role="status"></span>
+                    <i class="bi bi-magic me-2"></i>Generate Flashcards
+                </button>
+            </form>
+        </div>
+        
+        <!-- Flashcards Display Section -->
+        <div class="flashcard-container" id="flashcardDisplay">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <button class="btn btn-outline-secondary" id="backToGenerator">
+                    <i class="bi bi-arrow-left me-2"></i>Create New Cards
+                </button>
+                <span class="card-counter">
+                    Card <span id="currentCard">1</span> of <span id="totalCards">0</span>
+                </span>
+                <div>
+                    <button class="btn btn-outline-primary" id="shuffleBtn">
+                        <i class="bi bi-shuffle"></i> Shuffle
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Flashcard -->
+            <div class="flashcard mb-4" id="flashcard">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <span class="difficulty-badge badge bg-warning" id="difficultyBadge">Medium</span>
+                        <div>
+                            <h5 class="mb-3">Question</h5>
+                            <p class="lead" id="cardFront">Click to flip</p>
+                        </div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div>
+                            <h5 class="mb-3">Answer</h5>
+                            <p class="lead" id="cardBack">Answer will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hint Section -->
+            <div class="hint-text mb-4" id="hintSection" style="display: none;">
+                <strong><i class="bi bi-lightbulb me-2"></i>Hint:</strong>
+                <span id="hintText"></span>
+            </div>
+            
+            <!-- Navigation -->
+            <div class="d-flex justify-content-between align-items-center">
+                <button class="btn btn-primary" id="prevBtn" disabled>
+                    <i class="bi bi-chevron-left me-2"></i>Previous
+                </button>
+                <button class="btn btn-outline-warning" id="showHintBtn">
+                    <i class="bi bi-lightbulb me-2"></i>Show Hint
+                </button>
+                <button class="btn btn-primary" id="nextBtn">
+                    Next<i class="bi bi-chevron-right ms-2"></i>
+                </button>
+            </div>
+            
+            <!-- Progress Dots -->
+            <div class="text-center mt-4" id="progressDots"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let flashcards = [];
+let currentIndex = 0;
+
+document.getElementById('flashcardForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const btn = document.getElementById('generateBtn');
+    const spinner = btn.querySelector('.loading-spinner');
+    
+    btn.disabled = true;
+    spinner.classList.add('show');
+    
+    try {
+        const response = await fetch('/api/generate-flashcards', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                text: document.getElementById('contentText').value,
+                count: parseInt(document.getElementById('cardCount').value),
+                difficulty: document.getElementById('difficulty').value
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            flashcards = data.flashcards;
+            currentIndex = 0;
+            showFlashcards();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (error) {
+        alert('Error occurred: ' + error.message);
+    } finally {
+        btn.disabled = false;
+        spinner.classList.remove('show');
+    }
+});
+
+function showFlashcards() {
+    document.getElementById('generatorSection').style.display = 'none';
+    document.getElementById('flashcardDisplay').classList.add('show');
+    document.getElementById('totalCards').textContent = flashcards.length;
+    
+    // Create progress dots
+    const dotsContainer = document.getElementById('progressDots');
+    dotsContainer.innerHTML = '';
+    flashcards.forEach((_, index) => {
+        const dot = document.createElement('span');
+        dot.className = 'badge rounded-pill mx-1 ' + (index === 0 ? 'bg-primary' : 'bg-secondary');
+        dot.textContent = index + 1;
+        dot.style.cursor = 'pointer';
+        dot.onclick = () => goToCard(index);
+        dotsContainer.appendChild(dot);
+    });
+    
+    displayCard();
+}
+
+function displayCard() {
+    const card = flashcards[currentIndex];
+    document.getElementById('currentCard').textContent = currentIndex + 1;
+    document.getElementById('cardFront').textContent = card.front;
+    document.getElementById('cardBack').textContent = card.back;
+    document.getElementById('hintText').textContent = card.hint;
+    document.getElementById('hintSection').style.display = 'none';
+    
+    // Set difficulty badge
+    const badge = document.getElementById('difficultyBadge');
+    badge.textContent = card.difficulty.charAt(0).toUpperCase() + card.difficulty.slice(1);
+    badge.className = 'difficulty-badge badge ' + 
+        (card.difficulty === 'easy' ? 'bg-success' : 
+         card.difficulty === 'hard' ? 'bg-danger' : 'bg-warning');
+    
+    // Reset flip state
+    document.getElementById('flashcard').classList.remove('flipped');
+    
+    // Update navigation buttons
+    document.getElementById('prevBtn').disabled = currentIndex === 0;
+    document.getElementById('nextBtn').disabled = currentIndex === flashcards.length - 1;
+    
+    // Update progress dots
+    const dots = document.getElementById('progressDots').children;
+    for (let i = 0; i < dots.length; i++) {
+        dots[i].className = 'badge rounded-pill mx-1 ' + (i === currentIndex ? 'bg-primary' : 'bg-secondary');
+    }
+}
+
+function goToCard(index) {
+    currentIndex = index;
+    displayCard();
+}
+
+document.getElementById('flashcard').addEventListener('click', function() {
+    this.classList.toggle('flipped');
+});
+
+document.getElementById('prevBtn').addEventListener('click', function() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        displayCard();
+    }
+});
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+    if (currentIndex < flashcards.length - 1) {
+        currentIndex++;
+        displayCard();
+    }
+});
+
+document.getElementById('showHintBtn').addEventListener('click', function() {
+    document.getElementById('hintSection').style.display = 'block';
+});
+
+document.getElementById('shuffleBtn').addEventListener('click', function() {
+    flashcards = flashcards.sort(() => Math.random() - 0.5);
+    currentIndex = 0;
+    displayCard();
+    
+    // Recreate progress dots
+    const dotsContainer = document.getElementById('progressDots');
+    dotsContainer.innerHTML = '';
+    flashcards.forEach((_, index) => {
+        const dot = document.createElement('span');
+        dot.className = 'badge rounded-pill mx-1 ' + (index === 0 ? 'bg-primary' : 'bg-secondary');
+        dot.textContent = index + 1;
+        dot.style.cursor = 'pointer';
+        dot.onclick = () => goToCard(index);
+        dotsContainer.appendChild(dot);
+    });
+});
+
+document.getElementById('backToGenerator').addEventListener('click', function() {
+    document.getElementById('generatorSection').style.display = 'block';
+    document.getElementById('flashcardDisplay').classList.remove('show');
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('flashcardDisplay').classList.contains('show')) return;
+    
+    if (e.key === 'ArrowLeft') {
+        document.getElementById('prevBtn').click();
+    } else if (e.key === 'ArrowRight') {
+        document.getElementById('nextBtn').click();
+    } else if (e.key === ' ' || e.key === 'Enter') {
+        document.getElementById('flashcard').click();
+    }
+});
+</script>
+{% endblock %}

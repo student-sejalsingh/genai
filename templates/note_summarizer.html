@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Note Summarizer - Student AI Assistant{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card p-4 mb-4">
+            <h2 class="fw-bold mb-4">
+                <i class="bi bi-journal-text text-primary me-2"></i>Note Summarizer
+            </h2>
+            <p class="text-muted mb-4">Transform your lengthy notes into concise, memorable summaries with key points, definitions, and memory hooks.</p>
+            
+            <form id="noteForm">
+                <div class="mb-3">
+                    <label for="summaryType" class="form-label fw-semibold">Summary Style</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="summaryType" id="concise" value="concise" checked>
+                        <label class="btn btn-outline-primary" for="concise">
+                            <i class="bi bi-list-ul me-1"></i>Concise
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="summaryType" id="detailed" value="detailed">
+                        <label class="btn btn-outline-primary" for="detailed">
+                            <i class="bi bi-text-paragraph me-1"></i>Detailed
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="summaryType" id="mindmap" value="mindmap">
+                        <label class="btn btn-outline-primary" for="mindmap">
+                            <i class="bi bi-diagram-3 me-1"></i>Mind Map
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="notesText" class="form-label fw-semibold">Your Notes</label>
+                    <textarea class="form-control" id="notesText" name="text" rows="10" placeholder="Paste your notes here...
+
+Example:
+Photosynthesis is the process by which green plants and some other organisms use sunlight to synthesize foods from carbon dioxide and water. Photosynthesis in plants generally involves the green pigment chlorophyll and generates oxygen as a byproduct..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="summarizeBtn">
+                    <span class="loading-spinner spinner-border spinner-border-sm me-2" role="status"></span>
+                    <i class="bi bi-file-earmark-break me-2"></i>Summarize Notes
+                </button>
+            </form>
+        </div>
+        
+        <!-- Results Section -->
+        <div class="card p-4" id="resultCard" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">
+                    <i class="bi bi-bookmark-star text-success me-2"></i>Summary
+                </h4>
+                <button class="btn btn-outline-primary btn-sm" onclick="copyToClipboard()">
+                    <i class="bi bi-clipboard me-1"></i>Copy
+                </button>
+            </div>
+            <div id="summaryResult" class="result-container"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('noteForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const btn = document.getElementById('summarizeBtn');
+    const spinner = btn.querySelector('.loading-spinner');
+    const resultCard = document.getElementById('resultCard');
+    const summaryResult = document.getElementById('summaryResult');
+    
+    // Get selected summary type
+    const summaryType = document.querySelector('input[name="summaryType"]:checked').value;
+    
+    // Show loading state
+    btn.disabled = true;
+    spinner.classList.add('show');
+    
+    try {
+        const response = await fetch('/api/summarize-notes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                text: document.getElementById('notesText').value,
+                type: summaryType
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            summaryResult.innerHTML = marked.parse(data.summary);
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (error) {
+        alert('Error occurred: ' + error.message);
+    } finally {
+        btn.disabled = false;
+        spinner.classList.remove('show');
+    }
+});
+
+function copyToClipboard() {
+    const text = document.getElementById('summaryResult').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Summary copied to clipboard!');
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Student AI Assistant{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-4 fw-bold mb-3">
+        <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+            Your AI-Powered Study Companion
+        </span>
+    </h1>
+    <p class="lead text-muted">Summarize PYQs, create notes, generate flashcards, and track your progress with AI</p>
+</div>
+
+<div class="row g-4">
+    <!-- PYQ Summarizer Card -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 text-center p-4">
+            <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <h4 class="fw-bold">PYQ Summarizer</h4>
+            <p class="text-muted">Analyze previous year questions, understand patterns, and get solving strategies</p>
+            <a href="/pyq-summarizer" class="btn btn-primary mt-auto">
+                <i class="bi bi-arrow-right me-2"></i>Start Analyzing
+            </a>
+        </div>
+    </div>
+
+    <!-- Note Summarizer Card -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 text-center p-4">
+            <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <i class="bi bi-journal-richtext"></i>
+            </div>
+            <h4 class="fw-bold">Note Summarizer</h4>
+            <p class="text-muted">Convert lengthy notes into concise, easy-to-remember summaries</p>
+            <a href="/note-summarizer" class="btn btn-primary mt-auto">
+                <i class="bi bi-arrow-right me-2"></i>Summarize Notes
+            </a>
+        </div>
+    </div>
+
+    <!-- Flashcards Card -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 text-center p-4">
+            <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <i class="bi bi-card-heading"></i>
+            </div>
+            <h4 class="fw-bold">AI Flashcards</h4>
+            <p class="text-muted">Generate smart flashcards from any content for effective revision</p>
+            <a href="/flashcards" class="btn btn-primary mt-auto">
+                <i class="bi bi-arrow-right me-2"></i>Create Flashcards
+            </a>
+        </div>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 text-center p-4">
+            <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <i class="bi bi-bar-chart-line"></i>
+            </div>
+            <h4 class="fw-bold">Track Progress</h4>
+            <p class="text-muted">Visualize your study progress with beautiful charts and statistics</p>
+            <a href="/progress" class="btn btn-primary mt-auto">
+                <i class="bi bi-arrow-right me-2"></i>View Progress
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats Section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card p-4">
+            <h4 class="fw-bold mb-4"><i class="bi bi-lightning-fill text-warning me-2"></i>Quick Start Guide</h4>
+            <div class="row">
+                <div class="col-md-3 text-center mb-3">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px;">1</div>
+                    <h6>Paste Content</h6>
+                    <small class="text-muted">Add your PYQs, notes, or study material</small>
+                </div>
+                <div class="col-md-3 text-center mb-3">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px;">2</div>
+                    <h6>Choose Tool</h6>
+                    <small class="text-muted">Select summarizer or flashcard generator</small>
+                </div>
+                <div class="col-md-3 text-center mb-3">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px;">3</div>
+                    <h6>AI Analysis</h6>
+                    <small class="text-muted">Get instant AI-powered insights</small>
+                </div>
+                <div class="col-md-3 text-center mb-3">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px;">4</div>
+                    <h6>Track & Learn</h6>
+                    <small class="text-muted">Monitor your progress over time</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

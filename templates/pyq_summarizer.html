@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}PYQ Summarizer - Student AI Assistant{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card p-4 mb-4">
+            <h2 class="fw-bold mb-4">
+                <i class="bi bi-file-earmark-text text-primary me-2"></i>PYQ Summarizer
+            </h2>
+            <p class="text-muted mb-4">Paste your Previous Year Question below and get detailed analysis including key topics, difficulty level, and solving approach.</p>
+            
+            <form id="pyqForm">
+                <div class="mb-3">
+                    <label for="subject" class="form-label fw-semibold">Subject</label>
+                    <select class="form-select" id="subject" name="subject">
+                        <option value="General">General</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="English">English</option>
+                        <option value="History">History</option>
+                        <option value="Economics">Economics</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="pyqText" class="form-label fw-semibold">Previous Year Question</label>
+                    <textarea class="form-control" id="pyqText" name="text" rows="8" placeholder="Paste your previous year question here...
+
+Example:
+Q. Explain the process of photosynthesis in plants. Describe the light and dark reactions with appropriate diagrams. (10 marks)"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="analyzeBtn">
+                    <span class="loading-spinner spinner-border spinner-border-sm me-2" role="status"></span>
+                    <i class="bi bi-magic me-2"></i>Analyze PYQ
+                </button>
+            </form>
+        </div>
+        
+        <!-- Results Section -->
+        <div class="card p-4" id="resultCard" style="display: none;">
+            <h4 class="fw-bold mb-3">
+                <i class="bi bi-lightbulb text-warning me-2"></i>Analysis Result
+            </h4>
+            <div id="summaryResult" class="result-container"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('pyqForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const btn = document.getElementById('analyzeBtn');
+    const spinner = btn.querySelector('.loading-spinner');
+    const resultCard = document.getElementById('resultCard');
+    const summaryResult = document.getElementById('summaryResult');
+    
+    // Show loading state
+    btn.disabled = true;
+    spinner.classList.add('show');
+    
+    try {
+        const response = await fetch('/api/summarize-pyq', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                text: document.getElementById('pyqText').value,
+                subject: document.getElementById('subject').value
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            summaryResult.innerHTML = marked.parse(data.summary);
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (error) {
+        alert('Error occurred: ' + error.message);
+    } finally {
+        btn.disabled = false;
+        spinner.classList.remove('show');
+    }
+});
+</script>
+{% endblock %}
